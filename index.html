@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RankRefresh — Find Which Pages to Refresh First | Google Search Console Analyzer</title>
+<meta name="description" content="Upload your Google Search Console export and instantly find which pages to update first. Spot low CTR pages, page 2 opportunities, and content decay signals. Free. No login. Runs in your browser." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f3f4ef;
+    --surface:#ffffff;
+    --surface-soft:#eef2ec;
+    --surface-muted:#e5eae4;
+    --surface-warm:#f4edd0;
+    --text:#182019;
+    --muted:#59635d;
+    --green:#446b52;
+    --green-dark:#2f4b3b;
+    --green-soft:#d8e4d9;
+    --yellow-soft:#eee2ad;
+    --yellow-text:#6e5810;
+    --blue-soft:#dbe7f3;
+    --blue-text:#2d577c;
+    --red-soft:#eedcdd;
+    --red-text:#873434;
+    --gray-soft:#e3e7e2;
+    --gray-text:#4d5650;
+    --maxw:1180px;
+    --gap:24px;
+  }
+
+  *{box-sizing:border-box;min-width:0}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:'Inter',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+  body{line-height:1.65}
+  a{color:inherit;text-decoration:none}
+  button,input{font:inherit}
+  img{max-width:100%;display:block}
+
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:28px 20px 112px}
+  .section{margin-top:56px}
+  .panel,.panel-soft,.panel-muted,.panel-warm{padding:40px}
+  .panel{background:var(--surface)}
+  .panel-soft{background:var(--surface-soft)}
+  .panel-muted{background:var(--surface-muted)}
+  .panel-warm{background:var(--surface-warm)}
+
+  /* ── Nav ── */
+  .nav{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:36px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:40px;height:40px;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;letter-spacing:-.02em;flex-shrink:0}
+  .brand-name{font-size:19px;font-weight:700;letter-spacing:-.03em}
+  .brand-sub{font-size:12px;color:var(--muted);font-weight:500}
+  .nav-links,.nav-cta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .nav-links a{padding:8px 11px;font-size:13px;color:var(--muted);font-weight:500;transition:background .12s,color .12s}
+  .nav-links a:hover{background:var(--surface-soft);color:var(--text)}
+
+  /* ── Buttons ── */
+  .btn{appearance:none;border:none;background:var(--surface);color:var(--text);padding:13px 20px;font-size:14px;font-weight:600;cursor:pointer;transition:background .14s,color .14s,opacity .14s}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn-primary{background:var(--green);color:#fff}
+  .btn-primary:hover{background:var(--green-dark)}
+  .btn-secondary{background:var(--green-soft);color:var(--green-dark)}
+  .btn-secondary:hover{background:#c8daca}
+  .btn-muted{background:var(--gray-soft);color:var(--text)}
+  .btn-muted:hover{background:#d4d9d3}
+  .btn-warm{background:var(--yellow-soft);color:var(--yellow-text)}
+  .btn-warm:hover{background:#e5d898}
+
+  /* ── Typography ── */
+  h1,h2,h3,p{margin:0}
+  h1{font-size:56px;line-height:1.02;letter-spacing:-.05em;font-weight:700;max-width:16ch}
+  h2,.section-title{font-size:28px;line-height:1.15;letter-spacing:-.035em;font-weight:700}
+  h3{font-size:17px;line-height:1.3;letter-spacing:-.02em;font-weight:600}
+  .eyebrow{display:inline-flex;align-items:center;gap:6px;background:var(--green-soft);color:var(--green-dark);padding:6px 12px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:18px}
+  .section-head{margin-bottom:24px}
+  .section-desc{margin-top:12px;font-size:15px;color:var(--muted);max-width:68ch;line-height:1.8}
+
+  /* ── Hero ── */
+  .hero{display:grid;grid-template-columns:1.08fr .92fr;gap:var(--gap);align-items:start}
+  @media (max-width:960px){.hero{grid-template-columns:1fr}}
+  .hero-copy{margin-top:18px;font-size:19px;color:var(--muted);max-width:44ch;line-height:1.65}
+  .hero-subcopy{margin-top:14px;font-size:14px;color:var(--muted);opacity:.8}
+  .hero-actions{margin-top:28px;display:flex;gap:12px;flex-wrap:wrap}
+  .hero-side-title{font-size:16px;font-weight:700;letter-spacing:-.015em;line-height:1.35}
+  .hero-side-copy{margin-top:12px;font-size:15px;color:var(--yellow-text);line-height:1.8}
+  .hero-points{margin-top:22px;display:grid;gap:10px}
+  .hero-point{background:rgba(255,255,255,.62);padding:18px 20px;transition:background .14s}
+  .hero-point:hover{background:rgba(255,255,255,.82)}
+  .hero-point-title{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--yellow-text);font-weight:700}
+  .hero-point-copy{margin-top:6px;font-size:14px;color:var(--yellow-text);line-height:1.72}
+
+  /* ── Grids ── */
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+  .four-col{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  @media (max-width:980px){.two-col,.four-col{grid-template-columns:1fr}}
+
+  /* ── Generic cards ── */
+  .text-card,.method-card,.proof-card,.simple-card,.faq-card,.pricing-card{background:var(--surface);padding:28px}
+  .text-card p,.method-card p,.simple-card p,.faq-card p,.pricing-card p{font-size:15px;color:var(--muted);line-height:1.82}
+  .text-card p + p,.simple-card p + p,.faq-card p + p,.pricing-card p + p{margin-top:14px}
+  .method-card ul,.pricing-card ul{margin:16px 0 0;padding-left:20px}
+  .method-card li,.pricing-card li{margin:9px 0;font-size:15px;color:var(--muted);line-height:1.75}
+
+  /* FAQ — subtle left accent on h3 */
+  .faq-card h3{padding-left:12px;border-left:3px solid var(--green-soft)}
+
+  /* ── Badges ── */
+  .preview-url,.card-url,.locked-url,.queue-link{overflow-wrap:anywhere;word-break:break-word}
+  .preview-url{font-size:14px;font-weight:700;line-height:1.5}
+  .badge-row,.preview-badges{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .priority-badge,.type-badge,.impact-badge,.rank-badge,.pro-tag{display:inline-flex;align-items:center;padding:6px 10px;font-size:11px;font-weight:700;letter-spacing:.03em}
+  .priority-high{background:var(--red-soft);color:var(--red-text)}
+  .priority-medium{background:var(--yellow-soft);color:var(--yellow-text)}
+  .priority-low{background:var(--gray-soft);color:var(--gray-text)}
+  .type-low-ctr{background:var(--blue-soft);color:var(--blue-text)}
+  .type-page-2{background:var(--gray-soft);color:var(--gray-text)}
+  .type-decay{background:var(--red-soft);color:var(--red-text)}
+  .type-high-impr{background:var(--yellow-soft);color:var(--yellow-text)}
+  .impact-high{background:var(--green-soft);color:var(--green-dark)}
+  .impact-medium{background:var(--yellow-soft);color:var(--yellow-text)}
+  .impact-low{background:var(--gray-soft);color:var(--gray-text)}
+  .rank-badge{background:var(--surface-soft);color:var(--green-dark)}
+  .pro-tag{background:var(--yellow-soft);color:var(--yellow-text)}
+
+  /* ── Task blocks ── */
+  .task-block{background:var(--surface-soft);padding:16px 18px;border-left:3px solid var(--green-soft)}
+  .task-label{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--green-dark);font-weight:700}
+  .task-copy{margin-top:8px;font-size:14px;color:var(--green-dark);line-height:1.75}
+
+  /* ── Upload tool ── */
+  .tool-layout{display:grid;grid-template-columns:1.02fr .98fr;gap:var(--gap)}
+  @media (max-width:980px){.tool-layout{grid-template-columns:1fr}}
+  .field-head{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+  .field-label{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:700}
+  .field-hint{font-size:12px;color:var(--muted)}
+  input[type="file"]{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+  .upload-zone{margin-top:16px;border:2px dashed var(--green-soft);padding:20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;transition:border-color .14s,background .14s}
+  .upload-zone:hover{border-color:var(--green);background:rgba(255,255,255,.4)}
+  .file-btn{display:inline-flex;align-items:center;justify-content:center;background:var(--green-soft);color:var(--green-dark);padding:11px 16px;font-size:13px;font-weight:700;cursor:pointer;transition:background .14s;flex-shrink:0}
+  .file-btn:hover{background:#c8daca}
+  .file-name{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+  .field-copy{margin-top:12px;font-size:13px;color:var(--muted);line-height:1.75;opacity:.85}
+  .tool-actions{margin-top:20px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+  .tool-actions-left,.tool-actions-right{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+  /* ── Status ── */
+  .status-box,.upload-status,.summary,.queue-wrap,.cards-wrap,.group-wrap,.locked-wrap,.table-wrap{margin-top:24px}
+  .status-box,.upload-status{padding:16px 18px;font-size:14px}
+  .status-box{background:var(--surface-muted);color:var(--muted);line-height:1.6}
+  .status-box.success{background:var(--surface-soft);color:var(--green-dark)}
+  .status-box.warm{background:var(--yellow-soft);color:var(--yellow-text)}
+  .status-box.error{background:var(--red-soft);color:var(--red-text)}
+  .upload-status{display:none;background:var(--surface)}
+  .upload-status.on{display:block}
+  .upload-status-title{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:700;margin-bottom:10px}
+  .upload-status-line{margin-top:8px;color:var(--muted);line-height:1.7;font-size:14px}
+  .upload-status-line strong{color:var(--text)}
+
+  /* ── Summary ── */
+  .summary,.queue-wrap,.cards-wrap,.group-wrap,.locked-wrap,.table-wrap{display:none}
+  .summary.on,.queue-wrap.on,.cards-wrap.on,.group-wrap.on,.locked-wrap.on,.table-wrap.on{display:block}
+
+  .summary{background:var(--surface-soft);padding:32px}
+  .summary-copy{margin-top:10px;font-size:15px;color:var(--muted);max-width:72ch;line-height:1.8}
+  .summary-grid{margin-top:22px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+  @media (max-width:1040px){.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:640px){.summary-grid{grid-template-columns:1fr}}
+  .summary-box{background:var(--surface);padding:20px}
+  .summary-label{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:700}
+  .summary-value{margin-top:10px;font-size:34px;font-weight:700;letter-spacing:-.045em;color:var(--text)}
+  .summary-note{margin-top:20px;background:var(--surface);padding:18px 20px;font-size:14px;color:var(--muted);line-height:1.82;border-left:3px solid var(--green-soft)}
+  .summary-note strong{color:var(--text)}
+
+  /* ── Queue ── */
+  .queue-wrap{background:var(--surface);padding:32px}
+  .queue-list{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+  .queue-list li{background:var(--surface-soft);padding:15px 18px;display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;border-left:3px solid var(--green-soft);transition:border-color .14s}
+  .queue-list li:hover{border-color:var(--green)}
+  .queue-num{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--green-dark);font-weight:700;min-width:20px;padding-top:2px}
+  .queue-link{font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
+  /* ── Result cards ── */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:stretch;width:100%;max-width:100%;overflow:hidden}
+  @media (min-width:1100px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:720px){.cards{grid-template-columns:1fr}}
+  .result-card{background:var(--surface);padding:28px;display:flex;flex-direction:column;gap:14px;min-height:0;max-width:100%;overflow:hidden;border-top:3px solid var(--surface-muted);transition:border-color .14s}
+  .result-card:hover{border-color:var(--green-soft)}
+  .card-url{font-size:13px;font-weight:700;line-height:1.55;color:var(--muted)}
+  .card-url a{text-decoration:underline;text-underline-offset:3px;color:var(--text)}
+  .metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px}
+  .metric{background:var(--surface-muted);padding:12px 10px}
+  .metric-label{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .metric-value{margin-top:5px;font-size:15px;font-weight:700;line-height:1.3;word-break:break-word}
+
+  /* ── Groups ── */
+  .group-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+  @media (max-width:980px){.group-grid{grid-template-columns:1fr}}
+  .group-card{background:var(--surface);padding:28px}
+  .group-card-title{font-size:17px;font-weight:700;letter-spacing:-.02em}
+  .group-card-copy{margin-top:8px;font-size:14px;color:var(--muted);line-height:1.78}
+  .group-list{margin:14px 0 0;padding-left:18px}
+  .group-list li{margin:8px 0;font-size:14px;color:var(--muted);line-height:1.72;overflow-wrap:anywhere}
+
+  /* ── Locked wrap ── */
+  .locked-wrap{background:var(--surface-warm);padding:32px}
+  .locked-copy{margin-top:10px;font-size:15px;color:var(--yellow-text);max-width:72ch;line-height:1.8}
+  .locked-count{margin-top:12px;font-size:22px;font-weight:700;letter-spacing:-.03em;color:var(--yellow-text)}
+  .locked-grid{margin-top:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+  .locked-card{background:rgba(255,255,255,.56);padding:18px;min-height:152px;max-width:100%;overflow:hidden}
+  .locked-overlay{margin-top:12px;background:rgba(255,255,255,.82);padding:10px 12px;font-size:13px;color:var(--yellow-text);font-weight:700}
+  .locked-cta{margin-top:24px;background:rgba(255,255,255,.55);padding:24px;display:flex;flex-direction:column;gap:14px;max-width:440px}
+  .locked-cta-headline{font-size:16px;font-weight:700;color:var(--yellow-text)}
+  .locked-cta-sub{font-size:13px;color:var(--yellow-text);line-height:1.72;margin-top:2px}
+  .btn-lifetime{background:var(--yellow-text);color:#fff;padding:17px 26px;font-size:16px;font-weight:700;border:none;cursor:pointer;width:100%;text-align:center;transition:background .14s,transform .1s}
+  .btn-lifetime:hover{background:#5a4610;transform:translateY(-1px)}
+  .locked-secondary-action{font-size:13px;color:var(--yellow-text)}
+  .locked-secondary-action button{background:none;border:none;padding:0;font-size:13px;color:var(--yellow-text);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font:inherit;transition:opacity .14s}
+  .locked-secondary-action button:hover{opacity:.65}
+
+  /* ── Type explanation line on cards ── */
+  .type-explanation{font-size:13px;color:var(--muted);margin-top:2px;line-height:1.6}
+
+  /* ── Unlocked export bar ── */
+  .export-bar{display:none;background:var(--green);padding:20px 28px;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:22px}
+  .export-bar.on{display:flex}
+  .export-bar-copy{color:#fff}
+  .export-bar-title{font-size:15px;font-weight:700}
+  .export-bar-sub{font-size:13px;opacity:.82;margin-top:3px}
+  .btn-export{background:#fff;color:var(--green-dark);padding:13px 20px;font-size:14px;font-weight:700;border:none;cursor:pointer;transition:background .14s}
+  .btn-export:hover{background:var(--green-soft)}
+
+  /* ── Table ── */
+  .table-wrap{overflow:auto;background:var(--surface)}
+  table{width:100%;min-width:1040px;border-collapse:collapse}
+  th,td{padding:13px 16px;text-align:left;vertical-align:top;font-size:14px}
+  th{background:var(--surface-soft);font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:700}
+  tbody tr{transition:background .1s}
+  tbody tr:nth-child(even) td{background:#f8f9f6}
+  tbody tr:hover td{background:#f1f5f0}
+  .right{text-align:right}
+
+  /* ── Pricing ── */
+  .pricing-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+  @media (max-width:940px){.pricing-grid{grid-template-columns:1fr}}
+  .price{margin-top:10px;font-size:38px;font-weight:700;letter-spacing:-.05em}
+  .pricing-card-featured{background:var(--surface-soft);position:relative;border-top:3px solid var(--green)}
+  .pricing-badge{display:inline-block;background:var(--green);color:#fff;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;margin-bottom:12px}
+  .tiny{margin-top:12px;font-size:12px;color:var(--muted);line-height:1.7}
+  .footer{margin-top:36px;padding-top:20px;border-top:1px solid var(--surface-muted);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+
+  /* ── Mobile ── */
+  @media (max-width:640px){
+    .wrap{padding:18px 16px 88px}
+    .panel,.panel-soft,.panel-muted,.panel-warm,.text-card,.method-card,.proof-card,.simple-card,.faq-card,.pricing-card,.summary,.queue-wrap,.locked-wrap,.group-card,.result-card{padding:22px}
+    h1{font-size:40px;max-width:none}
+    h2,.section-title{font-size:24px}
+    .hero-copy{font-size:17px}
+    .section{margin-top:36px}
+    .summary-value{font-size:28px}
+    .price{font-size:32px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="top">
+  <div class="nav">
+    <a class="brand" href="#top" aria-label="RankRefresh home">
+      <div class="logo">RR</div>
+      <div>
+        <div class="brand-name">RankRefresh</div>
+        <div class="brand-sub">Content refresh decision tool</div>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a href="#why">Why</a>
+      <a href="#method">Method</a>
+      <a href="#preview">Preview</a>
+      <a href="#tool">Tool</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <div class="nav-cta">
+      <a class="btn btn-primary" href="#tool">Upload CSV</a>
+      <button class="btn btn-muted" id="demoBtnNav" type="button">Try demo</button>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="panel">
+      <div class="eyebrow">Google Search Console &#8594; refresh queue in seconds</div>
+      <h1>Know exactly which pages to update first</h1>
+      <p class="hero-copy">Upload your Google Search Console export. RankRefresh finds the pages most worth refreshing — and tells you what to do first.</p>
+      <p class="hero-subcopy">No login. No setup. Your file never leaves your browser.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#tool">Upload CSV</a>
+        <button class="btn btn-secondary" id="demoBtnHero" type="button">Try demo</button>
+      </div>
+    </div>
+
+    <div class="panel-warm">
+      <div class="hero-side-title">Built for content teams who just need a clear next step</div>
+      <p class="hero-side-copy">Most SEO tools give you more data. RankRefresh gives you a short list. Upload one export and get a prioritized refresh queue — ready to act on in minutes.</p>
+      <div class="hero-points">
+        <div class="hero-point">
+          <div class="hero-point-title">Easy to start</div>
+          <div class="hero-point-copy">One CSV file is all you need. Results appear in your browser immediately.</div>
+        </div>
+        <div class="hero-point">
+          <div class="hero-point-title">Easy to act on</div>
+          <div class="hero-point-copy">Every flagged page comes with a clear problem statement and a concrete first action.</div>
+        </div>
+        <div class="hero-point">
+          <div class="hero-point-title">Easy to trust</div>
+          <div class="hero-point-copy">Your data never leaves your device. Nothing is uploaded or stored anywhere.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="why">
+    <div class="panel-soft">
+      <div class="section-head">
+        <h2 class="section-title">Your content is already ranking. It just needs a refresh.</h2>
+      </div>
+      <div class="two-col">
+        <div class="text-card">
+          <p>Most websites have hundreds of pages competing for attention in Google. Over time, some slip. Some never reach their potential. Most never get reviewed.</p>
+          <p>There is not enough time to look at every page. So nothing gets updated, and the traffic keeps declining.</p>
+        </div>
+        <div class="text-card">
+          <p>Google Search Console already has the data you need. RankRefresh reads it and tells you which pages are worth your time — and what to fix first.</p>
+          <p>Not more charts. Not another dashboard. Just a clear list of pages to work on next.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="method">
+    <div class="panel">
+      <div class="section-head">
+        <h2 class="section-title">How RankRefresh finds your best refresh opportunities</h2>
+      </div>
+      <div class="method-card">
+        <p>RankRefresh reads your Search Console export and flags pages showing clear signs that a refresh could improve their performance.</p>
+        <ul>
+          <li>Pages with high impressions but a low click-through rate — visible but not compelling enough to click</li>
+          <li>Pages sitting just below page 1 of Google — close enough that a focused update could move them up</li>
+          <li>Pages showing signs of traffic decay — still indexed, but losing ground over time</li>
+          <li>Pages with strong visibility but weak engagement — getting seen, not getting results</li>
+        </ul>
+        <p>Each signal is weighted and turned into a prioritized refresh queue — so you know exactly where to start.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="preview">
+    <div class="panel-soft">
+      <div class="section-head">
+        <h2 class="section-title">See what a result card looks like</h2>
+        <div class="section-desc">Every flagged page gets a card like this. Problem, context, first action — written so you can act on it immediately.</div>
+      </div>
+      <div class="proof-card">
+        <div class="preview-url">/best-seo-tools</div>
+        <div class="preview-badges" style="margin-top:12px;">
+          <span class="priority-badge priority-high">HIGH PRIORITY</span>
+          <span class="type-badge type-low-ctr">LOW CTR</span>
+        </div>
+        <div class="four-col" style="margin-top:16px;">
+          <div class="task-block"><div class="task-label">Problem</div><div class="task-copy">A lot of people see this page in Google, but too few click it.</div></div>
+          <div class="task-block"><div class="task-label">Why it matters</div><div class="task-copy">This page already shows up often. A clearer title could bring in more clicks.</div></div>
+          <div class="task-block"><div class="task-label">First action</div><div class="task-copy">Rewrite the title so the benefit is clearer.</div></div>
+          <div class="task-block"><div class="task-label">Impact</div><div class="task-copy">High</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="tool">
+    <div class="panel">
+      <div class="section-head">
+        <h2 class="section-title">Build your refresh queue</h2>
+        <div class="section-desc">Upload the Pages export from Google Search Console. RankRefresh analyzes the first 1,000 rows for free and surfaces the clearest opportunities.</div>
+      </div>
+
+      <div class="tool-layout">
+        <div class="panel-muted">
+          <div class="field-head">
+            <div class="field-label">Google Search Console CSV</div>
+            <div class="field-hint">Performance report &#8594; Pages &#8594; Export</div>
+          </div>
+          <div class="upload-zone">
+            <input type="file" id="fileCsv" accept=".csv" />
+            <label for="fileCsv" class="file-btn">Select CSV</label>
+            <div class="file-name" id="fileName">No file selected</div>
+          </div>
+          <div class="field-copy">Export the Pages report from Google Search Console and upload it here. The file is parsed locally — nothing leaves your browser.</div>
+
+          <div class="tool-actions">
+            <div class="tool-actions-left">
+              <button class="btn btn-primary" id="runBtn" type="button">Build refresh queue</button>
+              <button class="btn btn-muted" id="resetBtn" type="button">Reset</button>
+            </div>
+            <div class="tool-actions-right">
+              <button class="btn btn-secondary" id="demoBtnTool" type="button">Try demo</button>
+            </div>
+          </div>
+
+          <div class="upload-status" id="uploadStatus">
+            <div class="upload-status-title">Upload status</div>
+            <div class="upload-status-line" id="uploadLineA">CSV uploaded: <strong>No</strong></div>
+            <div class="upload-status-line" id="uploadLineB">Rows detected: <strong>&#8212;</strong></div>
+            <div class="upload-status-line" id="uploadLineC">Analyzing first 1,000 rows: <strong>Waiting</strong></div>
+            <div class="upload-status-line" id="uploadLineD">Analysis complete: <strong>No</strong></div>
+          </div>
+
+          <div class="status-box" id="statusBox">Upload a CSV or try the demo to get a clear list of pages to update next.</div>
+        </div>
+
+        <div class="panel-soft">
+          <h3>What you get for free</h3>
+          <p style="margin-top:10px;font-size:15px;color:var(--muted);line-height:1.8;">A short, useful list of the pages most worth fixing first — ready in seconds.</p>
+          <ul style="margin:14px 0 0;padding-left:18px;color:var(--muted);font-size:15px;line-height:1.75;">
+            <li>Refresh summary with key signals</li>
+            <li>Start-here queue — ordered by priority</li>
+            <li>Top result cards with problem and first action</li>
+            <li>Detailed table preview</li>
+          </ul>
+          <h3 style="margin-top:22px;">What the full report adds</h3>
+          <ul style="margin:14px 0 0;padding-left:18px;color:var(--muted);font-size:15px;line-height:1.75;">
+            <li>Full analysis across all rows in your export</li>
+            <li>Every flagged page, not just the first slice</li>
+            <li>Complete detail cards for all opportunities</li>
+            <li>CSV export of your refresh queue</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="summary" id="summary">
+        <div class="section-title">Here is what we found</div>
+        <div class="summary-copy">We analyzed the first 1,000 rows and pulled out the pages most worth updating first. Here is the overview.</div>
+        <div class="summary-grid">
+          <div class="summary-box"><div class="summary-label">Rows analyzed</div><div class="summary-value" id="sumRows">—</div></div>
+          <div class="summary-box"><div class="summary-label">High priority pages</div><div class="summary-value" id="sumHigh">—</div></div>
+          <div class="summary-box"><div class="summary-label">Pages close to page 1</div><div class="summary-value" id="sumPage2">—</div></div>
+          <div class="summary-box"><div class="summary-label">Low CTR pages</div><div class="summary-value" id="sumCtr">—</div></div>
+          <div class="summary-box"><div class="summary-label">Possible decay signals</div><div class="summary-value" id="sumDecay">—</div></div>
+        </div>
+        <div class="summary-note" id="summaryNote"><strong>What this suggests:</strong> —</div>
+      </div>
+
+      <div class="export-bar" id="exportBar">
+        <div class="export-bar-copy">
+          <div class="export-bar-title">Your full refresh queue is ready</div>
+          <div class="export-bar-sub">Download it as a CSV and bring it into Notion, Sheets, or wherever you plan your work.</div>
+        </div>
+        <button class="btn-export" id="exportBarBtn" type="button">Download refresh queue (CSV)</button>
+      </div>
+
+      <div class="queue-wrap" id="queueWrap">
+        <div class="section-head">
+          <div class="section-title">Start here</div>
+          <div class="section-desc">This is your work order. Start at the top and move down.</div>
+        </div>
+        <ol class="queue-list" id="queueList"></ol>
+      </div>
+
+      <div class="cards-wrap" id="cardsWrap">
+        <div class="section-head">
+          <div class="section-title">Pages to work on first</div>
+          <div class="section-desc">Each card is written as a task. In a few seconds you should know the problem, why it matters, and the first move.</div>
+        </div>
+        <div class="cards" id="topCards"></div>
+      </div>
+
+      <div class="group-wrap" id="groupsWrap">
+        <div class="section-head">
+          <div class="section-title">Other patterns worth noting</div>
+          <div class="section-desc">These groups show you where the clearest fixes tend to cluster.</div>
+        </div>
+        <div class="group-grid">
+          <div class="group-card">
+            <div class="group-card-title">Pages close to page 1</div>
+            <div class="group-card-copy">These pages are already in sight. A focused update could be enough to move them into the top 10.</div>
+            <ul class="group-list" id="page2List"></ul>
+          </div>
+          <div class="group-card">
+            <div class="group-card-title">Pages that rank but do not get enough clicks</div>
+            <div class="group-card-copy">These usually need a sharper title, a stronger opening, or a page that matches the search intent more precisely.</div>
+            <ul class="group-list" id="ctrList"></ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="locked-wrap" id="lockedWrap">
+        <div class="section-title" id="lockedHeadline">More pages were flagged</div>
+        <div class="locked-copy">You have seen the clearest pages. But your dataset has more opportunities that did not fit in the free slice.</div>
+        <div class="locked-count" id="lockedCount">+0 additional opportunities</div>
+        <div class="locked-grid" id="lockedGrid"></div>
+        <div class="locked-cta">
+          <div>
+            <div class="locked-cta-headline">Unlock everything — once, forever</div>
+            <div class="locked-cta-sub">Analyze as many exports as you want. No subscription. No setup.</div>
+          </div>
+          <button class="btn-lifetime unlock-btn" type="button" data-price="39">Lifetime access &#8212; $39</button>
+          <div class="locked-secondary-action">
+            Just need this report once? <button class="unlock-btn" type="button" data-price="4">Unlock for $4</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap" id="tableWrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Page</th>
+              <th>Priority</th>
+              <th>Type</th>
+              <th class="right">Clicks</th>
+              <th class="right">Impressions</th>
+              <th class="right">CTR</th>
+              <th class="right">Position</th>
+              <th class="right">Est. traffic opp.</th>
+              <th>Export refresh queue</th>
+            </tr>
+          </thead>
+          <tbody id="tbody">
+            <tr><td colspan="10">No results yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="positioning">
+    <div class="panel-soft">
+      <div class="section-head">
+        <h2 class="section-title">One job. Done well.</h2>
+      </div>
+      <div class="two-col">
+        <div class="simple-card">
+          <p>Most SEO tools are built for agencies and power users. They are expensive, complex, and built around dashboards that require interpretation.</p>
+          <p>That is useful if you need a full site audit. It is overkill if you just want to know which pages to update this week.</p>
+        </div>
+        <div class="simple-card">
+          <p>RankRefresh does one thing: it helps you decide which pages to refresh first.</p>
+          <p>No setup.<br>No audit project.<br>No dashboard to learn.</p>
+          <p>Upload your export. Get your list. Start working.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="pricing">
+    <div class="panel">
+      <div class="section-head">
+        <h2 class="section-title">Get the full picture</h2>
+        <div class="section-desc">The free analysis covers the clearest cases. Unlock the full report when you want every opportunity in your dataset — not just the first slice.</div>
+      </div>
+      <div class="pricing-grid">
+        <div class="pricing-card">
+          <h3>Unlock this report</h3>
+          <div class="price">$4</div>
+          <p>See everything RankRefresh found in your current export — not just the first 1,000 rows.</p>
+          <ul>
+            <li>Every flagged page in this export</li>
+            <li>Full priority scores across all rows</li>
+            <li>Complete detail cards for all opportunities</li>
+            <li>CSV export of your refresh queue</li>
+          </ul>
+          <div style="margin-top:16px;"><button class="btn btn-primary unlock-btn" type="button" data-price="4">Unlock this report &#8212; $4</button></div>
+        </div>
+        <div class="pricing-card pricing-card-featured">
+          <div class="pricing-badge">Most popular</div>
+          <h3>Lifetime access</h3>
+          <div class="price">$39</div>
+          <p>Run RankRefresh on every export you ever have. One payment. No subscription.</p>
+          <ul>
+            <li>Unlimited exports, now and in the future</li>
+            <li>Full report unlocked every time</li>
+            <li>Ideal for regular content and editorial work</li>
+            <li>One-time purchase — nothing recurring</li>
+          </ul>
+          <div style="margin-top:16px;"><button class="btn btn-warm unlock-btn" type="button" data-price="39">Lifetime access &#8212; $39</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="faq">
+    <div class="panel-soft">
+      <div class="section-head">
+        <h2 class="section-title">Frequently asked questions</h2>
+      </div>
+      <div class="two-col">
+        <div class="faq-card">
+          <h3>Does the free version work on its own?</h3>
+          <p>Yes. The free analysis reviews the first 1,000 rows in your export and surfaces the clearest pages to work on first. Most people will find everything they need in the free results.</p>
+        </div>
+        <div class="faq-card">
+          <h3>Is my data uploaded anywhere?</h3>
+          <p>No. Your CSV is parsed directly in your browser. Nothing is sent to a server. Nothing is stored. Your data never leaves your device.</p>
+        </div>
+        <div class="faq-card">
+          <h3>Which export should I use from Search Console?</h3>
+          <p>Go to Google Search Console &#8594; Performance &#8594; Pages, then click Export at the top right and choose CSV. That file is what RankRefresh is built to read.</p>
+        </div>
+        <div class="faq-card">
+          <h3>How is this different from Ahrefs or Semrush?</h3>
+          <p>Those tools are comprehensive — and priced accordingly. RankRefresh does one thing only: it tells you which pages to refresh first, based on your own Search Console data. No subscription. No learning curve.</p>
+        </div>
+        <div class="faq-card">
+          <h3>How often should I run this?</h3>
+          <p>Once a month is a good rhythm for most content-heavy sites. Export a fresh CSV from Search Console, run it through RankRefresh, and work through the queue. The lifetime option makes this easy to repeat.</p>
+        </div>
+        <div class="faq-card">
+          <h3>Is this a full SEO tool?</h3>
+          <p>No, and that is intentional. RankRefresh focuses entirely on identifying pages that are most likely to benefit from a content refresh. It does not do keyword research, backlink analysis, or technical audits.</p>
+        </div>
+      </div>
+      <div class="footer">
+        <span>Runs entirely in your browser. Your data stays on your device.</span>
+        <span>&#169; RankRefresh</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const FREE_ROW_LIMIT = 1000;
+  // ↓ REPLACE these two lines with your real Stripe Payment Links when ready
+  const STRIPE_SINGLE_LINK   = 'https://buy.stripe.com/7sY7sN6QSajCfMYeGIbsc00';
+  const STRIPE_LIFETIME_LINK = 'https://buy.stripe.com/00w4gBb78crK1W8cyAbsc01';
+  const UNLOCK_KEY = 'rr_unlock'; // localStorage key
+
+  const fileCsv = document.getElementById('fileCsv');
+  const fileName = document.getElementById('fileName');
+  const runBtn = document.getElementById('runBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const demoBtnHero = document.getElementById('demoBtnHero');
+  const demoBtnNav = document.getElementById('demoBtnNav');
+  const demoBtnTool = document.getElementById('demoBtnTool');
+  const unlockBtns = document.querySelectorAll('.unlock-btn');
+
+  const statusBox = document.getElementById('statusBox');
+  const uploadStatus = document.getElementById('uploadStatus');
+  const uploadLineA = document.getElementById('uploadLineA');
+  const uploadLineB = document.getElementById('uploadLineB');
+  const uploadLineC = document.getElementById('uploadLineC');
+  const uploadLineD = document.getElementById('uploadLineD');
+
+  const summary = document.getElementById('summary');
+  const sumRows = document.getElementById('sumRows');
+  const sumHigh = document.getElementById('sumHigh');
+  const sumPage2 = document.getElementById('sumPage2');
+  const sumCtr = document.getElementById('sumCtr');
+  const sumDecay = document.getElementById('sumDecay');
+  const summaryNote = document.getElementById('summaryNote');
+
+  const queueWrap = document.getElementById('queueWrap');
+  const queueList = document.getElementById('queueList');
+
+  const cardsWrap = document.getElementById('cardsWrap');
+  const topCards = document.getElementById('topCards');
+
+  const groupsWrap = document.getElementById('groupsWrap');
+  const page2List = document.getElementById('page2List');
+  const ctrList = document.getElementById('ctrList');
+
+  const lockedWrap = document.getElementById('lockedWrap');
+  const lockedCount = document.getElementById('lockedCount');
+  const lockedGrid = document.getElementById('lockedGrid');
+
+  const tableWrap = document.getElementById('tableWrap');
+  const tbody = document.getElementById('tbody');
+
+  function setStatus(text, kind){
+    statusBox.textContent = text;
+    statusBox.className = 'status-box' + (kind ? ' ' + kind : '');
+  }
+
+  function resetUI(){
+    fileCsv.value = '';
+    fileName.textContent = 'No file selected';
+    uploadStatus.classList.remove('on');
+    uploadLineA.innerHTML = 'CSV uploaded: <strong>No</strong>';
+    uploadLineB.innerHTML = 'Rows detected: <strong>—</strong>';
+    uploadLineC.innerHTML = 'Analyzing first 1,000 rows: <strong>Waiting</strong>';
+    uploadLineD.innerHTML = 'Analysis complete: <strong>No</strong>';
+
+    summary.classList.remove('on');
+    queueWrap.classList.remove('on');
+    cardsWrap.classList.remove('on');
+    groupsWrap.classList.remove('on');
+    lockedWrap.classList.remove('on');
+    tableWrap.classList.remove('on');
+    document.getElementById('exportBar').classList.remove('on');
+
+    queueList.innerHTML = '';
+    topCards.innerHTML = '';
+    page2List.innerHTML = '';
+    ctrList.innerHTML = '';
+    lockedGrid.innerHTML = '';
+    tbody.innerHTML = '<tr><td colspan="10">No results yet.</td></tr>';
+
+    sumRows.textContent = '—';
+    sumHigh.textContent = '—';
+    sumPage2.textContent = '—';
+    sumCtr.textContent = '—';
+    sumDecay.textContent = '—';
+    summaryNote.innerHTML = '<strong>What this suggests:</strong> —';
+
+    setStatus('Upload a CSV or try the demo to get a clear list of pages to update next.');
+  }
+
+  function escapeHtml(str){
+    return String(str)
+      .replaceAll('&','&amp;')
+      .replaceAll('<','&lt;')
+      .replaceAll('>','&gt;')
+      .replaceAll('"','&quot;')
+      .replaceAll("'",'&#039;');
+  }
+
+  function parseCSV(text){
+    const rows = [];
+    let row = [];
+    let cur = '';
+    let inQuotes = false;
+    for (let i = 0; i < text.length; i++){
+      const ch = text[i];
+      const next = text[i + 1];
+      if (ch === '"' && inQuotes && next === '"'){
+        cur += '"';
+        i++;
+        continue;
+      }
+      if (ch === '"'){
+        inQuotes = !inQuotes;
+        continue;
+      }
+      if (ch === ',' && !inQuotes){
+        row.push(cur);
+        cur = '';
+        continue;
+      }
+      if ((ch === '\n' || ch === '\r') && !inQuotes){
+        if (cur.length || row.length){
+          row.push(cur);
+          rows.push(row);
+          row = [];
+          cur = '';
+        }
+        if (ch === '\r' && next === '\n') i++;
+        continue;
+      }
+      cur += ch;
+    }
+    if (cur.length || row.length){
+      row.push(cur);
+      rows.push(row);
+    }
+    return rows;
+  }
+
+  function toNumber(x){
+    if (x == null) return 0;
+    const s = String(x).trim().replace('%','');
+    const n = parseFloat(s);
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function headerIndex(header, candidates){
+    const h = header.map(v => (v || '').trim().toLowerCase());
+    for (const c of candidates){
+      const i = h.indexOf(c);
+      if (i !== -1) return i;
+    }
+    return -1;
+  }
+
+  function rowsToData(rows){
+    if (!rows || rows.length < 2) return [];
+    const header = rows[0];
+    const iUrl = headerIndex(header, ['page','url','landing page']);
+    const iClicks = headerIndex(header, ['clicks']);
+    const iImpr = headerIndex(header, ['impressions']);
+    const iCtr = headerIndex(header, ['ctr']);
+    const iPos = headerIndex(header, ['position']);
+    if (iUrl === -1 || iClicks === -1 || iImpr === -1 || iPos === -1){
+      throw new Error('We could not find the columns we need. Export the Pages report from Google Search Console as CSV and try again.');
+    }
+    const out = [];
+    for (let r = 1; r < rows.length; r++){
+      const row = rows[r];
+      if (!row || row.length <= Math.max(iUrl,iClicks,iImpr,iPos)) continue;
+      const url = (row[iUrl] || '').trim();
+      if (!url) continue;
+      out.push({
+        url,
+        clicks: Math.round(toNumber(row[iClicks])),
+        impr: Math.round(toNumber(row[iImpr])),
+        ctr: toNumber(iCtr !== -1 ? row[iCtr] : 0),
+        pos: toNumber(row[iPos])
+      });
+    }
+    return out;
+  }
+
+  function clamp(n,a,b){ return Math.max(a, Math.min(b, n)); }
+
+  function expectedCtrForPosition(pos){
+    if (pos <= 3) return 0.12;
+    if (pos <= 6) return 0.08;
+    if (pos <= 10) return 0.05;
+    if (pos <= 15) return 0.03;
+    return 0.02;
+  }
+
+  function computeGain(impr, ctr, pos){
+    const expected = expectedCtrForPosition(pos);
+    return Math.max(0, Math.round(impr * Math.max(0, expected - ctr)));
+  }
+
+  // Returns a display string like "up to ~400/mo" — honest about the estimate
+  function fmtGain(gain){
+    if (gain <= 0) return 'Unclear';
+    // Round to nearest 10 to avoid false precision
+    const rounded = Math.round(gain / 10) * 10;
+    return 'up to ~' + rounded.toLocaleString() + '/mo';
+  }
+
+  function detectType(page){
+    const lowCtr  = page.impr >= 800  && page.ctr <= 0.025;
+    const page2   = page.pos  >= 8    && page.pos <= 15;
+    const decay   = page.pos  > 12   && page.ctr < 0.02 && page.clicks < Math.max(40, page.impr * 0.015);
+    const highImpr = page.impr >= 2500 && page.ctr <= 0.035;
+
+    if (decay)    return { key:'CONTENT DECAY',    cls:'type-decay'    };
+    if (lowCtr)   return { key:'LOW CTR',          cls:'type-low-ctr'  };
+    if (page2)    return { key:'PAGE 2',           cls:'type-page-2'   };
+    if (highImpr) return { key:'HIGH IMPRESSION',  cls:'type-high-impr'};
+    // Genuine fallback — visible but not clearly in another bucket
+    return { key:'WEAK ENGAGEMENT', cls:'type-page-2' };
+  }
+
+  function computeScore(page){
+    const ctrGap = Math.max(0, expectedCtrForPosition(page.pos) - page.ctr);
+    const page2Boost = page.pos >= 8 && page.pos <= 15 ? 22 : 0;
+    const lowCtrBoost = page.impr >= 1000 && page.ctr <= 0.025 ? 26 : 0;
+    const decayBoost = page.pos > 12 && page.ctr < 0.02 ? 18 : 0;
+    return Math.round(
+      (Math.log10(page.impr + 1) * 14) +
+      (ctrGap * 1300) +
+      page2Boost +
+      lowCtrBoost +
+      decayBoost +
+      (page.clicks >= 40 ? 8 : 0)
+    );
+  }
+
+  function getPriority(score){
+    if (score >= 90) return { label:'HIGH PRIORITY', cls:'priority-high' };
+    if (score >= 65) return { label:'MEDIUM PRIORITY', cls:'priority-medium' };
+    return { label:'LOW PRIORITY', cls:'priority-low' };
+  }
+
+  function getImpact(gain){
+    if (gain >= 120) return { label:'HIGH', cls:'impact-high' };
+    if (gain >= 40) return { label:'MEDIUM', cls:'impact-medium' };
+    return { label:'LOW', cls:'impact-low' };
+  }
+
+  function buildNarrative(page, type){
+    const imprK   = page.impr >= 1000
+      ? (page.impr / 1000).toFixed(1).replace(/\.0$/, '') + 'k'
+      : page.impr.toLocaleString();
+    const ctrPct  = (page.ctr * 100).toFixed(1) + '%';
+    const posRnd  = page.pos.toFixed(1);
+    const clicksN = page.clicks.toLocaleString();
+
+    let problem, why, first;
+
+    if (type.key === 'LOW CTR'){
+      // Vary by severity: very low vs moderate low
+      if (page.ctr <= 0.01){
+        problem = 'This page appears in Google ' + imprK + ' times but only ' + ctrPct + ' of people click it — well below what its position should earn.';
+        why     = 'The gap between visibility and clicks is unusually large. A stronger title alone could unlock a significant traffic increase with no ranking change needed.';
+        first   = 'Rewrite the title tag to make the benefit explicit and front-loaded. Then update the meta description to add a specific reason to click.';
+      } else {
+        problem = 'This page gets ' + imprK + ' impressions but converts only ' + ctrPct + ' of those into clicks.';
+        why     = 'The page already has reach. The title or snippet is not compelling enough to earn the click — this is fixable without a full rewrite.';
+        first   = 'Rework the title so it answers the query more directly. Check whether the meta description matches what the reader is actually looking for.';
+      }
+    } else if (type.key === 'PAGE 2'){
+      if (page.pos <= 11){
+        problem = 'This page sits at position ' + posRnd + ' — one step from page 1, earning ' + clicksN + ' clicks per month.';
+        why     = 'Pages in positions 8–11 are within striking distance of a significant traffic jump. A focused content update often moves these without a full rewrite.';
+        first   = 'Strengthen the intro to directly answer the target query. Identify the heading that best matches search intent and expand it with more depth or examples.';
+      } else {
+        problem = 'This page averages position ' + posRnd + ' — currently on page 2, with ' + clicksN + ' clicks per month.';
+        why     = 'Page 2 rankings earn a fraction of the clicks that page 1 does. The content exists and Google has indexed it — it may just need a stronger argument for ranking higher.';
+        first   = 'Review the top 3 ranking pages for this topic and identify what they cover that this page misses. Add depth to the weakest sections.';
+      }
+    } else if (type.key === 'CONTENT DECAY'){
+      problem = 'This page is at position ' + posRnd + ' and generating only ' + clicksN + ' clicks — a signal that it may be losing ground to fresher content.';
+      why     = 'Pages in this pattern often have a history of stronger performance. Updating the content can help recover lost visibility before the decline goes further.';
+      first   = 'Start by reviewing the current date-sensitive claims and examples. Add new sections that reflect how the topic has evolved. Tighten any thin or repetitive sections.';
+    } else if (type.key === 'HIGH IMPRESSION'){
+      problem = 'This page is seen ' + imprK + ' times per month but its ' + ctrPct + ' CTR means most of that visibility is going to waste.';
+      why     = 'High impression counts with below-average CTR is one of the most direct opportunities in Search Console. The ranking is already there — the click is not being earned.';
+      first   = 'Audit the title for clarity and specificity. Add schema markup if relevant. Ensure the meta description includes a clear benefit statement rather than a description of the page.';
+    } else {
+      // WEAK ENGAGEMENT fallback
+      problem = 'This page ranks around position ' + posRnd + ' but is not earning clicks at the rate its visibility suggests it could.';
+      why     = 'With ' + imprK + ' impressions and ' + clicksN + ' clicks, there is a gap worth closing. A targeted refresh could improve both relevance and click-through.';
+      first   = 'Check whether the page clearly answers what the search query implies. Tighten the title, review the intro paragraph, and ensure the page has a clear structure.';
+    }
+
+    return { problem, why, first };
+  }
+
+  function buildReport(data){
+    const rows = data
+      .filter(page => page.impr > 0 && page.pos > 0)
+      .map(page => {
+        const type = detectType(page);
+        const score = computeScore(page);
+        const gain = computeGain(page.impr, page.ctr, page.pos);
+        const priority = getPriority(score);
+        const impact = getImpact(gain);
+        const text = buildNarrative(page, type);
+        return {
+          ...page,
+          type,
+          score,
+          gain,
+          priority,
+          impact,
+          problem:text.problem,
+          why:text.why,
+          first:text.first
+        };
+      })
+      .sort((a,b) => b.score - a.score);
+
+    return {
+      rows,
+      high: rows.filter(r => r.priority.label === 'HIGH PRIORITY').length,
+      page2: rows.filter(r => r.pos >= 8 && r.pos <= 15).length,
+      ctr: rows.filter(r => r.type.key === 'LOW CTR').length,
+      decay: rows.filter(r => r.type.key === 'CONTENT DECAY').length
+    };
+  }
+
+  function fmtPct(n){ return (n * 100).toFixed(1) + '%'; }
+
+  function createMetric(label, value){
+    return '<div class="metric"><div class="metric-label">' + label + '</div><div class="metric-value">' + value + '</div></div>';
+  }
+
+  function renderSummary(report, analyzedRows, unlocked){
+    summary.classList.add('on');
+    sumRows.textContent = analyzedRows.toLocaleString();
+    sumHigh.textContent = report.high.toLocaleString();
+    sumPage2.textContent = report.page2.toLocaleString();
+    sumCtr.textContent = report.ctr.toLocaleString();
+    sumDecay.textContent = report.decay.toLocaleString();
+
+    // Update label if full dataset
+    document.querySelector('#sumRows').closest('.summary-box').querySelector('.summary-label').textContent =
+      unlocked ? 'Rows analyzed (full)' : 'Rows analyzed';
+
+    let note = 'The clearest pattern is that several pages already rank in Google but are not winning enough clicks. Start there before moving on to pages that are close to page 1.';
+    if (report.page2 > report.ctr && report.page2 >= report.decay){
+      note = 'A strong cluster of your best candidates are already close to page 1. Start with those — a focused update could move them into the top 10 without a full rewrite.';
+    }
+    if (report.decay > report.ctr && report.decay > report.page2){
+      note = 'Several pages look like they have gone stale or are losing ground. Start with the oldest-looking content before working on smaller click-through improvements.';
+    }
+    summaryNote.innerHTML = '<strong>What this suggests:</strong> ' + escapeHtml(note);
+  }
+
+  function renderQueue(rows, limit){
+    queueWrap.classList.add('on');
+    queueList.innerHTML = '';
+    rows.slice(0, limit || 5).forEach((page, idx) => {
+      const li = document.createElement('li');
+      li.innerHTML = '<span class="queue-num">' + (idx + 1) + '</span><a class="queue-link" href="#result-' + idx + '">' + escapeHtml(page.url) + '</a>';
+      queueList.appendChild(li);
+    });
+  }
+
+  // One-line plain-English explanation for each signal type
+  const TYPE_EXPLANATION = {
+    'LOW CTR':         'Shows up in Google often — but not enough people click it.',
+    'PAGE 2':          'Just outside the top 10 — a small push could get it to page 1.',
+    'CONTENT DECAY':   'Ranking and clicks suggest the content may be going stale.',
+    'HIGH IMPRESSION': 'Gets a lot of Google visibility but not converting it to clicks.',
+    'WEAK ENGAGEMENT': 'Ranking but not earning clicks at the rate it should.'
+  };
+
+  function renderCards(rows, limit){
+    cardsWrap.classList.add('on');
+    topCards.innerHTML = '';
+    rows.slice(0, limit || 5).forEach((page, idx) => {
+      const typeExpl = TYPE_EXPLANATION[page.type.key] || '';
+      const card = document.createElement('div');
+      card.className = 'result-card';
+      card.id = 'result-' + idx;
+      card.innerHTML =
+        '<div class="card-url"><a href="' + escapeHtml(page.url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(page.url) + '</a></div>' +
+        '<div class="badge-row">' +
+          '<span class="rank-badge">#' + (idx + 1) + '</span>' +
+          '<span class="priority-badge ' + page.priority.cls + '">' + page.priority.label + '</span>' +
+          '<span class="type-badge ' + page.type.cls + '">' + page.type.key + '</span>' +
+        '</div>' +
+        (typeExpl ? '<div class="type-explanation">' + escapeHtml(typeExpl) + '</div>' : '') +
+        '<div class="task-block"><div class="task-label">Problem</div><div class="task-copy">' + escapeHtml(page.problem) + '</div></div>' +
+        '<div class="task-block"><div class="task-label">Why it matters</div><div class="task-copy">' + escapeHtml(page.why) + '</div></div>' +
+        '<div class="task-block"><div class="task-label">First action</div><div class="task-copy">' + escapeHtml(page.first) + '</div></div>' +
+        '<div class="task-block"><div class="task-label">Impact</div><div class="task-copy"><span class="impact-badge ' + page.impact.cls + '">' + page.impact.label + '</span></div></div>' +
+        '<div class="metric-grid">' +
+          createMetric('Clicks', page.clicks.toLocaleString()) +
+          createMetric('Impressions', page.impr.toLocaleString()) +
+          createMetric('CTR', fmtPct(page.ctr)) +
+          createMetric('Position', page.pos.toFixed(1)) +
+          createMetric('Traffic opp.', fmtGain(page.gain)) +
+        '</div>';
+      topCards.appendChild(card);
+    });
+  }
+
+  function fillList(el, items, emptyText, limit){
+    el.innerHTML = '';
+    if (!items.length){
+      el.innerHTML = '<li>' + escapeHtml(emptyText) + '</li>';
+      return;
+    }
+    items.slice(0, limit || 6).forEach(page => {
+      const li = document.createElement('li');
+      li.textContent = page.url + ' — ' + page.first;
+      el.appendChild(li);
+    });
+  }
+
+  function renderGroups(rows, limit){
+    groupsWrap.classList.add('on');
+    fillList(page2List, rows.filter(r => r.pos >= 8 && r.pos <= 15), 'No clear page 1 candidates stood out in this sample.', limit);
+    fillList(ctrList, rows.filter(r => r.type.key === 'LOW CTR'), 'No strong low CTR pages stood out in this sample.', limit);
+  }
+
+  function renderLockedRows(allRows){
+    const lockedRows = allRows.slice(FREE_ROW_LIMIT);
+    const lockedReport = buildReport(lockedRows);
+    const lockedItems = lockedReport.rows.slice(0,4);
+    if (!lockedItems.length){
+      lockedWrap.classList.remove('on');
+      return;
+    }
+    lockedWrap.classList.add('on');
+
+    // Dynamic headline
+    const n = lockedReport.rows.length;
+    document.getElementById('lockedHeadline').textContent =
+      'You have ' + n.toLocaleString() + ' more ' + (n === 1 ? 'opportunity' : 'opportunities') + ' waiting';
+
+    lockedCount.textContent = '+' + lockedReport.rows.length.toLocaleString() + ' additional opportunities';
+    lockedGrid.innerHTML = '';
+    lockedItems.forEach(page => {
+      const box = document.createElement('div');
+      box.className = 'locked-card';
+      box.innerHTML =
+        '<div class="locked-url">' + escapeHtml(page.url) + '</div>' +
+        '<div class="badge-row" style="margin-top:10px;">' +
+          '<span class="priority-badge ' + page.priority.cls + '">' + page.priority.label + '</span>' +
+          '<span class="type-badge ' + page.type.cls + '">' + page.type.key + '</span>' +
+        '</div>' +
+        '<div class="locked-overlay">Unlock to see details</div>';
+      lockedGrid.appendChild(box);
+    });
+
+    // Re-bind unlock buttons (new ones added via HTML)
+    lockedWrap.querySelectorAll('.unlock-btn').forEach(btn => {
+      btn.addEventListener('click', () => handleBuy(btn.dataset.price || ''));
+    });
+  }
+
+  function renderTable(rows, showAll){
+    _lastReportRows = rows;
+    tableWrap.classList.add('on');
+    tbody.innerHTML = '';
+    const unlocked = isUnlocked();
+    const displayRows = (unlocked && showAll) ? rows : rows.slice(0, 15);
+    displayRows.forEach((page, idx) => {
+      const tr = document.createElement('tr');
+      const exportCell = unlocked
+        ? '<td><button class="btn btn-secondary" style="padding:6px 10px;font-size:12px;" onclick="exportCsv()">Export CSV</button></td>'
+        : '<td><span class="pro-tag">Pro feature</span></td>';
+      tr.innerHTML =
+        '<td>' + (idx + 1) + '</td>' +
+        '<td style="overflow-wrap:anywhere;"><a href="' + escapeHtml(page.url) + '" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;text-underline-offset:3px;">' + escapeHtml(page.url) + '</a></td>' +
+        '<td>' + page.priority.label + '</td>' +
+        '<td>' + page.type.key + '</td>' +
+        '<td class="right">' + page.clicks.toLocaleString() + '</td>' +
+        '<td class="right">' + page.impr.toLocaleString() + '</td>' +
+        '<td class="right">' + fmtPct(page.ctr) + '</td>' +
+        '<td class="right">' + page.pos.toFixed(1) + '</td>' +
+        '<td class="right">' + fmtGain(page.gain) + '</td>' +
+        exportCell;
+      tbody.appendChild(tr);
+    });
+    if (!unlocked && rows.length > 15){
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td colspan="10" style="color:var(--muted);font-style:italic;padding:16px 14px;">Showing top 15 of ' + rows.length.toLocaleString() + ' results. Unlock to see the full table.</td>';
+      tbody.appendChild(tr);
+    }
+  }
+
+  function setUploadState(meta){
+    uploadStatus.classList.add('on');
+    uploadLineA.innerHTML = 'CSV uploaded: <strong>' + escapeHtml(meta.uploaded) + '</strong>';
+    uploadLineB.innerHTML = 'Rows detected: <strong>' + meta.totalRows.toLocaleString() + '</strong>';
+    uploadLineC.innerHTML = 'Analyzing first 1,000 rows: <strong>' + meta.analyzedRows.toLocaleString() + '</strong>';
+    uploadLineD.innerHTML = 'Analysis complete: <strong>' + (meta.complete ? 'Yes' : 'No') + '</strong>';
+  }
+
+  function applyReport(data, meta){
+    const unlocked = isUnlocked();
+    // Free: first 1000 rows. Unlocked: entire dataset
+    const analysisRows = unlocked ? data : data.slice(0, FREE_ROW_LIMIT);
+    const report = buildReport(analysisRows);
+
+    const cardLimit  = unlocked ? 10 : 5;
+    const queueLimit = unlocked ? 10 : 5;
+
+    renderSummary(report, unlocked ? data.length : meta.analyzedRows, unlocked);
+    renderQueue(report.rows, queueLimit);
+    renderCards(report.rows, cardLimit);
+    renderGroups(report.rows, unlocked ? 12 : 6);
+    renderTable(report.rows, unlocked);
+
+    if (data.length > FREE_ROW_LIMIT && !unlocked){
+      renderLockedRows(data);
+      document.getElementById('exportBar').classList.remove('on');
+      setStatus('Analysis complete. Free reviewed the first 1,000 rows. Unlock to analyze all ' + data.length.toLocaleString() + ' rows in your export.', 'warm');
+    } else if (unlocked){
+      lockedWrap.classList.remove('on');
+      document.getElementById('exportBar').classList.add('on');
+      const extra = data.length > FREE_ROW_LIMIT ? ' — all ' + data.length.toLocaleString() + ' rows analyzed' : '';
+      setStatus('Full report unlocked. Your complete refresh queue is ready' + extra + '.', 'success');
+    } else {
+      lockedWrap.classList.remove('on');
+      document.getElementById('exportBar').classList.remove('on');
+      setStatus('Analysis complete. Your refresh queue is ready.', 'success');
+    }
+
+    setUploadState({uploaded: meta.uploaded, totalRows: data.length, analyzedRows: unlocked ? data.length : meta.analyzedRows, complete: true});
+    summary.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  function readFile(file){
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = e => resolve(String(e.target.result || ''));
+      reader.onerror = () => reject(new Error('We could not read that file. Please try again.'));
+      reader.readAsText(file);
+    });
+  }
+
+  async function runFromFile(){
+    const file = fileCsv.files[0];
+    if (!file){
+      setStatus('Please select a CSV file first.', 'error');
+      return;
+    }
+    setStatus('Analyzing pages...');
+    uploadStatus.classList.add('on');
+    uploadLineA.innerHTML = 'CSV uploaded: <strong>' + escapeHtml(file.name) + '</strong>';
+    uploadLineB.innerHTML = 'Rows detected: <strong>Reading file…</strong>';
+    uploadLineC.innerHTML = 'Analyzing first 1,000 rows: <strong>Pending…</strong>';
+    uploadLineD.innerHTML = 'Analysis complete: <strong>No</strong>';
+    const text = await readFile(file);
+    const data = rowsToData(parseCSV(text));
+    applyReport(data, {
+      uploaded:file.name,
+      totalRows:data.length,
+      analyzedRows:Math.min(data.length, FREE_ROW_LIMIT)
+    });
+  }
+
+  function makeDemoRows(){
+    const rows = [['Page','Clicks','Impressions','CTR','Position']];
+
+    // Realistic niche site — personal finance / frugal living blog
+    // Hand-crafted top pages with authentic signal patterns
+    rows.push(['https://frugalpath.com/how-to-save-money-on-groceries', 310, 18400, 0.017, 5.2]);
+    rows.push(['https://frugalpath.com/best-budgeting-apps', 88, 9200, 0.010, 7.8]);
+    rows.push(['https://frugalpath.com/emergency-fund-how-much', 142, 6100, 0.023, 9.4]);
+    rows.push(['https://frugalpath.com/how-to-pay-off-debt-fast', 204, 5400, 0.038, 8.1]);
+    rows.push(['https://frugalpath.com/high-yield-savings-accounts', 67, 11200, 0.006, 6.3]);
+    rows.push(['https://frugalpath.com/zero-based-budgeting-explained', 38, 3800, 0.010, 12.7]);
+    rows.push(['https://frugalpath.com/50-30-20-budget-rule', 290, 7600, 0.038, 4.6]);
+    rows.push(['https://frugalpath.com/how-to-start-investing-beginners', 55, 14300, 0.004, 8.9]);
+    rows.push(['https://frugalpath.com/frugal-living-tips', 184, 4200, 0.044, 6.1]);
+    rows.push(['https://frugalpath.com/what-is-a-good-credit-score', 29, 8700, 0.003, 11.2]);
+    rows.push(['https://frugalpath.com/free-budget-template-google-sheets', 512, 3900, 0.131, 3.2]);
+    rows.push(['https://frugalpath.com/how-to-negotiate-salary', 73, 5600, 0.013, 13.4]);
+    rows.push(['https://frugalpath.com/roth-ira-vs-traditional-ira', 48, 9800, 0.005, 7.6]);
+    rows.push(['https://frugalpath.com/dave-ramsey-baby-steps-review', 167, 3200, 0.052, 5.8]);
+    rows.push(['https://frugalpath.com/how-to-cut-monthly-expenses', 93, 4800, 0.019, 10.3]);
+    rows.push(['https://frugalpath.com/cheapest-groceries-store-comparison', 44, 2900, 0.015, 14.1]);
+    rows.push(['https://frugalpath.com/money-saving-challenge-ideas', 128, 3400, 0.038, 6.9]);
+    rows.push(['https://frugalpath.com/401k-contribution-limits', 31, 7200, 0.004, 9.8]);
+    rows.push(['https://frugalpath.com/how-to-build-wealth-on-low-income', 86, 5100, 0.017, 11.6]);
+    rows.push(['https://frugalpath.com/index-funds-for-beginners', 61, 8400, 0.007, 8.4]);
+    rows.push(['https://frugalpath.com/cash-envelope-system', 203, 4700, 0.043, 4.9]);
+    rows.push(['https://frugalpath.com/how-to-stop-spending-money', 74, 6300, 0.012, 10.7]);
+    rows.push(['https://frugalpath.com/compound-interest-explained', 39, 4100, 0.010, 13.2]);
+    rows.push(['https://frugalpath.com/best-cashback-credit-cards', 52, 12600, 0.004, 9.1]);
+    rows.push(['https://frugalpath.com/living-below-your-means', 118, 2800, 0.042, 7.3]);
+    rows.push(['https://frugalpath.com/side-hustle-ideas-from-home', 247, 6900, 0.036, 5.5]);
+    rows.push(['https://frugalpath.com/how-much-should-i-have-in-savings-by-age', 33, 9400, 0.004, 8.6]);
+    rows.push(['https://frugalpath.com/sinking-funds-explained', 91, 2600, 0.035, 6.4]);
+    rows.push(['https://frugalpath.com/meal-planning-to-save-money', 156, 3800, 0.041, 7.1]);
+    rows.push(['https://frugalpath.com/passive-income-ideas', 83, 11700, 0.007, 10.2]);
+
+    // Bulk filler rows — realistic long-tail articles, varied signals
+    const slugs = [
+      'how-to-cancel-subscriptions','credit-card-debt-payoff-calculator','what-is-net-worth',
+      'how-to-use-mint-budgeting-app','every-dollar-app-review','financial-independence-guide',
+      'how-to-save-for-a-house','best-rewards-credit-cards','dave-ramsey-envelope-system',
+      'money-mindset-tips','how-to-avoid-lifestyle-inflation','stock-market-for-beginners',
+      'what-is-dollar-cost-averaging','how-to-track-spending','best-personal-finance-books',
+      'snowball-vs-avalanche-method','how-to-make-a-budget','reducing-car-expenses',
+      'how-to-negotiate-bills','bank-account-types-explained','what-is-a-cd-account',
+      'how-to-refinance-student-loans','credit-score-improvement-tips','frugal-date-ideas',
+      'how-to-save-on-utilities','no-spend-challenge','cheap-meal-ideas','gas-saving-tips',
+      'how-to-get-out-of-paycheck-to-paycheck','financial-goals-examples'
+    ];
+
+    for (let i = 0; i < 1180; i++){
+      const slug = slugs[i % slugs.length] + (i >= slugs.length ? '-' + Math.ceil(i / slugs.length) : '');
+      const impr  = 180 + ((i * 47) % 3200);
+      const ctr   = (((i * 13) % 38) + 6) / 1000;
+      const clicks = Math.max(2, Math.round(impr * ctr));
+      const pos   = 4.5 + ((i * 9) % 17);
+      rows.push(['https://frugalpath.com/' + slug, clicks, impr, ctr.toFixed(3), pos.toFixed(1)]);
+    }
+
+    return rows.map(r => r.join(',')).join('\n');
+  }
+
+  function runDemo(){
+    setStatus('Analyzing pages...');
+    fileName.textContent = 'Demo loaded';
+    const data = rowsToData(parseCSV(makeDemoRows()));
+    applyReport(data, {
+      uploaded:'rankrefresh-demo.csv',
+      totalRows:data.length,
+      analyzedRows:Math.min(data.length, FREE_ROW_LIMIT)
+    });
+  }
+
+  // ─── UNLOCK STATE ────────────────────────────────────────────────────────────
+
+  function getUnlockLevel(){
+    // Returns 'lifetime', 'single', or null
+    return localStorage.getItem(UNLOCK_KEY) || null;
+  }
+
+  function setUnlockLevel(level){
+    localStorage.setItem(UNLOCK_KEY, level);
+  }
+
+  function isUnlocked(){
+    return getUnlockLevel() !== null;
+  }
+
+  function applyUnlockUI(){
+    // Hide locked-wrap
+    lockedWrap.classList.remove('on');
+    // Show export bar if there are results
+    const exportBar = document.getElementById('exportBar');
+    if (_lastReportRows.length){
+      exportBar.classList.add('on');
+    }
+    // Replace Pro-feature tags in table with export buttons
+    document.querySelectorAll('.pro-tag').forEach(el => {
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-secondary';
+      btn.style.padding = '6px 10px';
+      btn.style.fontSize = '12px';
+      btn.textContent = 'Export CSV';
+      btn.addEventListener('click', exportCsv);
+      el.replaceWith(btn);
+    });
+    setStatus('Full report unlocked. Your complete refresh queue is ready.', 'success');
+  }
+
+  // Check URL params on load — called after Stripe redirects back
+  function checkUrlUnlock(){
+    const params = new URLSearchParams(window.location.search);
+    const unlockParam = params.get('unlock');
+    if (unlockParam === 'lifetime' || unlockParam === 'single'){
+      setUnlockLevel(unlockParam);
+      // Clean the URL so the param doesn't linger
+      const cleanUrl = window.location.pathname;
+      window.history.replaceState({}, '', cleanUrl);
+      return true;
+    }
+    return false;
+  }
+
+  // ─── CSV EXPORT ───────────────────────────────────────────────────────────────
+
+  let _lastReportRows = [];
+
+  function exportCsv(){
+    if (!_lastReportRows.length){
+      setStatus('Run an analysis first before exporting.', 'error');
+      return;
+    }
+    const header = ['#','Page','Priority','Type','Clicks','Impressions','CTR','Position','Potential traffic gain/month','Problem','First action'];
+    const rows = _lastReportRows.map((p, i) => [
+      i + 1,
+      p.url,
+      p.priority.label,
+      p.type.key,
+      p.clicks,
+      p.impr,
+      fmtPct(p.ctr),
+      p.pos.toFixed(1),
+      '+' + p.gain,
+      p.problem,
+      p.first
+    ]);
+    const csv = [header, ...rows].map(r =>
+      r.map(v => '"' + String(v).replaceAll('"', '""') + '"').join(',')
+    ).join('\r\n');
+    const blob = new Blob([csv], {type:'text/csv'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'rankrefresh-queue.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  // ─── BUY HANDLER ─────────────────────────────────────────────────────────────
+
+  function handleBuy(price){
+    const link = price === '39' ? STRIPE_LIFETIME_LINK : STRIPE_SINGLE_LINK;
+    const hasRealLink = link && !link.startsWith('#');
+    if (hasRealLink){
+      window.open(link, '_blank', 'noopener');
+      return;
+    }
+    // Dev mode: no real Stripe link yet — simulate unlock so you can test the flow
+    const level = price === '39' ? 'lifetime' : 'single';
+    setUnlockLevel(level);
+    applyUnlockUI();
+    setStatus('Dev mode: unlock simulated (Stripe link not yet set). Replace STRIPE_SINGLE_LINK / STRIPE_LIFETIME_LINK in the code to go live.', 'warm');
+  }
+
+  fileCsv.addEventListener('change', () => {
+    const file = fileCsv.files[0];
+    fileName.textContent = file ? file.name : 'No file selected';
+    if (file){
+      uploadStatus.classList.add('on');
+      uploadLineA.innerHTML = 'CSV uploaded: <strong>' + escapeHtml(file.name) + '</strong>';
+      uploadLineB.innerHTML = 'Rows detected: <strong>Ready to analyze</strong>';
+      uploadLineC.innerHTML = 'Analyzing first 1,000 rows: <strong>Waiting</strong>';
+      uploadLineD.innerHTML = 'Analysis complete: <strong>No</strong>';
+      setStatus('CSV uploaded. Click “Build refresh queue” when you are ready.');
+    }
+  });
+
+  runBtn.addEventListener('click', () => {
+    runFromFile().catch(err => setStatus(err.message || 'Something went wrong while analyzing the file.', 'error'));
+  });
+  resetBtn.addEventListener('click', resetUI);
+  demoBtnHero.addEventListener('click', runDemo);
+  demoBtnNav.addEventListener('click', runDemo);
+  demoBtnTool.addEventListener('click', runDemo);
+  unlockBtns.forEach(btn => btn.addEventListener('click', () => handleBuy(btn.dataset.price || '')));
+  document.getElementById('exportBarBtn').addEventListener('click', exportCsv);
+
+  // Check if returning from Stripe with ?unlock= param
+  checkUrlUnlock();
+  resetUI();
+  // If already unlocked from a previous session, show welcome message
+  if (isUnlocked()){
+    setStatus('Welcome back. Your unlock is still active. Upload a CSV to build your full refresh queue.', 'success');
+  }
+</script>
+</body>
+</html>
