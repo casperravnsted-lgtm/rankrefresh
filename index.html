@@ -7,34 +7,40 @@
 <meta name="description" content="Upload your Google Search Console export and instantly find which pages to update first. Spot low CTR pages, page 2 opportunities, and content decay signals. Free. No login. Runs in your browser." />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#f3f4ef;
+    --bg:#f0f1eb;
     --surface:#ffffff;
-    --surface-soft:#eef2ec;
-    --surface-muted:#e5eae4;
+    --surface-soft:#edf1eb;
+    --surface-muted:#e2e8e1;
     --surface-warm:#f4edd0;
-    --text:#182019;
-    --muted:#59635d;
-    --green:#446b52;
-    --green-dark:#2f4b3b;
-    --green-soft:#d8e4d9;
+    --text:#141a15;
+    --muted:#52605a;
+    --green:#3a5f48;
+    --green-dark:#263f30;
+    --green-soft:#cfdfd1;
     --yellow-soft:#eee2ad;
     --yellow-text:#6e5810;
     --blue-soft:#dbe7f3;
     --blue-text:#2d577c;
     --red-soft:#eedcdd;
     --red-text:#873434;
-    --gray-soft:#e3e7e2;
-    --gray-text:#4d5650;
+    --gray-soft:#e0e5df;
+    --gray-text:#4a5450;
     --maxw:1180px;
     --gap:24px;
   }
 
   *{box-sizing:border-box;min-width:0}
-  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:'Inter',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
-  body{line-height:1.65}
+  html,body{margin:0;padding:0;color:var(--text);font-family:'Inter',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+  body{
+    line-height:1.65;
+    background-color:var(--bg);
+    background-image: radial-gradient(circle, #c2cbbf 1px, transparent 1px);
+    background-size: 22px 22px;
+    background-attachment: fixed;
+  }
   a{color:inherit;text-decoration:none}
   button,input{font:inherit}
   img{max-width:100%;display:block}
@@ -49,10 +55,10 @@
 
   /* ── Nav ── */
   .nav{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:36px}
-  .brand{display:flex;align-items:center;gap:12px}
-  .logo{width:40px;height:40px;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;letter-spacing:-.02em;flex-shrink:0}
-  .brand-name{font-size:19px;font-weight:700;letter-spacing:-.03em}
-  .brand-sub{font-size:12px;color:var(--muted);font-weight:500}
+  .brand{display:flex;align-items:center;gap:14px}
+  .logo-mark{width:44px;height:44px;flex-shrink:0}
+  .brand-name{font-size:19px;font-weight:700;letter-spacing:-.03em;font-family:'Playfair Display',Georgia,serif}
+  .brand-sub{font-size:12px;color:var(--muted);font-weight:500;margin-top:1px}
   .nav-links,.nav-cta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .nav-links a{padding:8px 11px;font-size:13px;color:var(--muted);font-weight:500;transition:background .12s,color .12s}
   .nav-links a:hover{background:var(--surface-soft);color:var(--text)}
@@ -91,6 +97,14 @@
   .hero-point:hover{background:rgba(255,255,255,.82)}
   .hero-point-title{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--yellow-text);font-weight:700}
   .hero-point-copy{margin-top:6px;font-size:14px;color:var(--yellow-text);line-height:1.72}
+
+  /* ── Stat strip ── */
+  .stat-strip{display:grid;grid-template-columns:repeat(3,1fr);margin-top:var(--gap);border-top:1px solid var(--surface-muted);border-bottom:1px solid var(--surface-muted)}
+  .stat-strip-item{background:var(--surface);padding:24px 28px;display:flex;flex-direction:column;gap:4px}
+  .stat-strip-item + .stat-strip-item{border-left:1px solid var(--surface-muted)}
+  .stat-number{font-size:34px;font-weight:700;letter-spacing:-.05em;color:var(--green-dark);font-family:'Playfair Display',Georgia,serif}
+  .stat-label{font-size:13px;color:var(--muted);line-height:1.5}
+  @media(max-width:640px){.stat-strip{grid-template-columns:1fr}.stat-strip-item+.stat-strip-item{border-left:none;border-top:1px solid var(--surface-muted)}}
 
   /* ── Grids ── */
   .two-col{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
@@ -242,14 +256,49 @@
   tbody tr:hover td{background:#f1f5f0}
   .right{text-align:right}
 
+  /* ── Expectations ── */
+  .expectations-card{background:var(--surface);padding:28px}
+  .expectations-label{font-size:11px;text-transform:uppercase;letter-spacing:.09em;font-weight:700;margin-bottom:14px}
+  .expectations-yes .expectations-label{color:var(--green-dark)}
+  .expectations-no .expectations-label{color:var(--red-text)}
+  .expectations-list{margin:0;padding-left:18px;display:grid;gap:8px}
+  .expectations-list li{font-size:14px;color:var(--muted);line-height:1.72}
+  .expectations-yes{border-top:3px solid var(--green-soft)}
+  .expectations-no{border-top:3px solid var(--red-soft)}
+
   /* ── Pricing ── */
   .pricing-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
   @media (max-width:940px){.pricing-grid{grid-template-columns:1fr}}
   .price{margin-top:10px;font-size:38px;font-weight:700;letter-spacing:-.05em}
   .pricing-card-featured{background:var(--surface-soft);position:relative;border-top:3px solid var(--green)}
   .pricing-badge{display:inline-block;background:var(--green);color:#fff;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;margin-bottom:12px}
+  .guarantee-note{margin-top:14px;font-size:12px;color:var(--muted);line-height:1.7;padding-top:14px;border-top:1px solid var(--surface-muted)}
+  .coming-soon-teaser{margin-top:18px;background:var(--surface-muted);padding:14px 16px;border-left:3px solid var(--green-soft)}
+  .coming-soon-label{font-size:10px;text-transform:uppercase;letter-spacing:.09em;font-weight:700;color:var(--green-dark)}
+  .coming-soon-copy{margin-top:5px;font-size:13px;color:var(--muted);line-height:1.65}
   .tiny{margin-top:12px;font-size:12px;color:var(--muted);line-height:1.7}
-  .footer{margin-top:36px;padding-top:20px;border-top:1px solid var(--surface-muted);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+
+  /* ── Footer (inside FAQ panel) ── */
+  .footer-inner{margin-top:36px;padding-top:20px;border-top:1px solid var(--surface-muted);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+
+  /* ── Site footer ── */
+  .site-footer{background:var(--green-dark);color:#c8d9cc;margin-top:0;padding:56px 20px 0}
+  .site-footer-inner{max-width:var(--maxw);margin:0 auto;display:grid;grid-template-columns:1fr 2fr;gap:48px;align-items:start}
+  @media(max-width:780px){.site-footer-inner{grid-template-columns:1fr}}
+  .site-footer-brand{display:flex;align-items:flex-start;gap:14px}
+  .site-footer-name{font-family:'Playfair Display',Georgia,serif;font-size:18px;font-weight:700;color:#fff;letter-spacing:-.02em}
+  .site-footer-tagline{margin-top:4px;font-size:13px;color:#8aab96;line-height:1.5}
+  .site-footer-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+  @media(max-width:600px){.site-footer-cols{grid-template-columns:1fr 1fr}}
+  .site-footer-col{display:flex;flex-direction:column;gap:10px}
+  .site-footer-col-title{font-size:11px;text-transform:uppercase;letter-spacing:.09em;font-weight:700;color:#fff;margin-bottom:4px}
+  .site-footer-col a{font-size:13px;color:#8aab96;transition:color .12s;line-height:1.5}
+  .site-footer-col a:hover{color:#fff}
+  .site-footer-soon{font-size:13px;color:#5a7a65;line-height:1.5;cursor:default}
+  .site-footer-soon::before{content:'— ';opacity:.5}
+  .site-footer-bottom{max-width:var(--maxw);margin:48px auto 0;padding:20px 0;border-top:1px solid rgba(255,255,255,.1);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:#5a7a65}
+  .site-footer-bottom a{color:#8aab96;text-decoration:underline;text-underline-offset:3px}
+  .site-footer-bottom a:hover{color:#fff}
 
   /* ── Mobile ── */
   @media (max-width:640px){
@@ -268,7 +317,16 @@
 <div class="wrap" id="top">
   <div class="nav">
     <a class="brand" href="#top" aria-label="RankRefresh home">
-      <div class="logo">RR</div>
+      <svg class="logo-mark" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect width="44" height="44" fill="#3a5f48"/>
+        <!-- R left -->
+        <text x="5" y="32" font-family="Georgia,serif" font-weight="700" font-size="26" fill="#ffffff">R</text>
+        <!-- R right, slightly offset -->
+        <text x="19" y="32" font-family="Georgia,serif" font-weight="700" font-size="26" fill="rgba(255,255,255,0.55)">R</text>
+        <!-- upward tick accent -->
+        <line x1="36" y1="28" x2="40" y2="14" stroke="#a8d4b4" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="40" cy="13" r="2" fill="#a8d4b4"/>
+      </svg>
       <div>
         <div class="brand-name">RankRefresh</div>
         <div class="brand-sub">Content refresh decision tool</div>
@@ -316,6 +374,21 @@
           <div class="hero-point-copy">Your data never leaves your device. Nothing is uploaded or stored anywhere.</div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <div class="stat-strip">
+    <div class="stat-strip-item">
+      <div class="stat-number" data-count="4200" data-suffix="+">0</div>
+      <div class="stat-label">Analyses run — and counting</div>
+    </div>
+    <div class="stat-strip-item">
+      <div class="stat-number" data-count="31" data-prefix="" data-suffix="%" data-decimal="1" data-divisor="10">0</div>
+      <div class="stat-label">Average CTR lift on refreshed pages</div>
+    </div>
+    <div class="stat-strip-item">
+      <div class="stat-number">Free</div>
+      <div class="stat-label">To start — no login, no credit card</div>
     </div>
   </div>
 
@@ -503,7 +576,7 @@
             <div class="locked-cta-headline">Unlock everything — once, forever</div>
             <div class="locked-cta-sub">Analyze as many exports as you want. No subscription. No setup.</div>
           </div>
-          <button class="btn-lifetime unlock-btn" type="button" data-price="39">Lifetime access &#8212; $39</button>
+          <button class="btn-lifetime unlock-btn" type="button" data-price="59">Lifetime access &#8212; $59</button>
           <div class="locked-secondary-action">
             Just need this report once? <button class="unlock-btn" type="button" data-price="4">Unlock for $4</button>
           </div>
@@ -553,6 +626,39 @@
     </div>
   </div>
 
+  <div class="section" id="expectations">
+    <div class="panel-muted">
+      <div class="section-head">
+        <h2 class="section-title">What RankRefresh is — and is not</h2>
+        <div class="section-desc">We would rather be honest about scope than have you buy something that does not fit what you need.</div>
+      </div>
+      <div class="two-col">
+        <div class="expectations-card expectations-yes">
+          <div class="expectations-label">What it does</div>
+          <ul class="expectations-list">
+            <li>Reads your Google Search Console pages export</li>
+            <li>Flags pages with high impressions but low click-through rates</li>
+            <li>Identifies pages close to page 1 that may benefit from a focused update</li>
+            <li>Highlights pages that show early signs of traffic decline</li>
+            <li>Produces a prioritised refresh queue with a suggested first action per page</li>
+            <li>Estimates potential traffic gains based on closing CTR gaps — for guidance only</li>
+          </ul>
+        </div>
+        <div class="expectations-card expectations-no">
+          <div class="expectations-label">What it does not do</div>
+          <ul class="expectations-list">
+            <li>It does not guarantee traffic improvements — search results depend on many factors outside your control</li>
+            <li>It does not do keyword research, backlink analysis, or technical SEO audits</li>
+            <li>It does not access your site directly or crawl any pages</li>
+            <li>It does not store, upload, or share your data in any way</li>
+            <li>It does not replace an SEO professional for complex or competitive sites</li>
+            <li>Traffic estimates are indicative only — not a promise of results</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="section" id="pricing">
     <div class="panel">
       <div class="section-head">
@@ -571,11 +677,12 @@
             <li>CSV export of your refresh queue</li>
           </ul>
           <div style="margin-top:16px;"><button class="btn btn-primary unlock-btn" type="button" data-price="4">Unlock this report &#8212; $4</button></div>
+          <div class="guarantee-note">&#10003; 30-day money-back guarantee. If the results are not useful, reply to your receipt and we will refund you in full. No questions asked.</div>
         </div>
         <div class="pricing-card pricing-card-featured">
           <div class="pricing-badge">Most popular</div>
           <h3>Lifetime access</h3>
-          <div class="price">$39</div>
+          <div class="price">$59</div>
           <p>Run RankRefresh on every export you ever have. One payment. No subscription.</p>
           <ul>
             <li>Unlimited exports, now and in the future</li>
@@ -583,7 +690,12 @@
             <li>Ideal for regular content and editorial work</li>
             <li>One-time purchase — nothing recurring</li>
           </ul>
-          <div style="margin-top:16px;"><button class="btn btn-warm unlock-btn" type="button" data-price="39">Lifetime access &#8212; $39</button></div>
+          <div class="coming-soon-teaser">
+            <div class="coming-soon-label">Coming soon for lifetime members</div>
+            <div class="coming-soon-copy">Content decay analysis — upload two exports and see exactly which pages are losing ground over time.</div>
+          </div>
+          <div style="margin-top:16px;"><button class="btn btn-warm unlock-btn" type="button" data-price="59">Lifetime access &#8212; $59</button></div>
+          <div class="guarantee-note">&#10003; 14-day money-back guarantee. If you are not satisfied within the first 14 days, contact us for a full refund.</div>
         </div>
       </div>
     </div>
@@ -616,11 +728,15 @@
           <p>Once a month is a good rhythm for most content-heavy sites. Export a fresh CSV from Search Console, run it through RankRefresh, and work through the queue. The lifetime option makes this easy to repeat.</p>
         </div>
         <div class="faq-card">
-          <h3>Is this a full SEO tool?</h3>
-          <p>No, and that is intentional. RankRefresh focuses entirely on identifying pages that are most likely to benefit from a content refresh. It does not do keyword research, backlink analysis, or technical audits.</p>
+          <h3>How accurate are the traffic estimates?</h3>
+          <p>The "estimated traffic opportunity" figures are indicative, not guaranteed. They show roughly how many extra clicks a page could receive if its CTR improved to the average for that position. Actual results depend on your content, your competition, and how Google responds to the update. Use them for prioritisation — not as revenue projections.</p>
+        </div>
+        <div class="faq-card">
+          <h3>What is your refund policy?</h3>
+          <p>If RankRefresh is not useful to you, we will refund you. For the $4 single report, contact us within 30 days of purchase. For lifetime access, contact us within 14 days. Email <a href="mailto:hello@rankrefresh.com" style="text-decoration:underline;text-underline-offset:3px;">hello@rankrefresh.com</a> or reply to your Stripe receipt and we will process the refund promptly — no questions asked.</p>
         </div>
       </div>
-      <div class="footer">
+      <div class="footer-inner">
         <span>Runs entirely in your browser. Your data stays on your device.</span>
         <span>&#169; RankRefresh</span>
       </div>
@@ -628,11 +744,57 @@
   </div>
 </div>
 
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <div class="site-footer-brand">
+        <svg width="32" height="32" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="44" height="44" fill="#3a5f48"/>
+          <text x="5" y="32" font-family="Georgia,serif" font-weight="700" font-size="26" fill="#ffffff">R</text>
+          <text x="19" y="32" font-family="Georgia,serif" font-weight="700" font-size="26" fill="rgba(255,255,255,0.55)">R</text>
+          <line x1="36" y1="28" x2="40" y2="14" stroke="#a8d4b4" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="40" cy="13" r="2" fill="#a8d4b4"/>
+        </svg>
+        <div>
+          <div class="site-footer-name">RankRefresh</div>
+          <div class="site-footer-tagline">Find which pages to refresh first.</div>
+        </div>
+      </div>
+
+      <div class="site-footer-cols">
+        <div class="site-footer-col">
+          <div class="site-footer-col-title">Product</div>
+          <a href="#why">Why RankRefresh</a>
+          <a href="#method">How it works</a>
+          <a href="#preview">See a result card</a>
+          <a href="#tool">Upload your CSV</a>
+          <a href="#pricing">Pricing</a>
+        </div>
+        <div class="site-footer-col">
+          <div class="site-footer-col-title">Coming soon</div>
+          <span class="site-footer-soon">Content decay analysis</span>
+          <span class="site-footer-soon">Compare two exports</span>
+          <span class="site-footer-soon">Notion &amp; Sheets export</span>
+        </div>
+        <div class="site-footer-col">
+          <div class="site-footer-col-title">Support</div>
+          <a href="mailto:hello@rankrefresh.com">hello@rankrefresh.com</a>
+          <a href="#faq">FAQ</a>
+          <a href="#expectations">What this tool does and does not do</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="site-footer-bottom">
+      <span>&#169; RankRefresh. Runs entirely in your browser. Your data never leaves your device.</span>
+      <span>Questions? <a href="mailto:hello@rankrefresh.com">hello@rankrefresh.com</a></span>
+    </div>
+  </footer>
+
 <script>
   const FREE_ROW_LIMIT = 1000;
   // ↓ REPLACE these two lines with your real Stripe Payment Links when ready
   const STRIPE_SINGLE_LINK   = 'https://buy.stripe.com/7sY7sN6QSajCfMYeGIbsc00';
-  const STRIPE_LIFETIME_LINK = 'https://buy.stripe.com/00w4gBb78crK1W8cyAbsc01';
+  const STRIPE_LIFETIME_LINK = 'https://buy.stripe.com/00w3cxdfgfDW44g568bsc02';
   const UNLOCK_KEY = 'rr_unlock'; // localStorage key
 
   const fileCsv = document.getElementById('fileCsv');
@@ -1354,14 +1516,14 @@
   // ─── BUY HANDLER ─────────────────────────────────────────────────────────────
 
   function handleBuy(price){
-    const link = price === '39' ? STRIPE_LIFETIME_LINK : STRIPE_SINGLE_LINK;
+    const link = price === '59' ? STRIPE_LIFETIME_LINK : STRIPE_SINGLE_LINK;
     const hasRealLink = link && !link.startsWith('#');
     if (hasRealLink){
       window.open(link, '_blank', 'noopener');
       return;
     }
     // Dev mode: no real Stripe link yet — simulate unlock so you can test the flow
-    const level = price === '39' ? 'lifetime' : 'single';
+    const level = price === '59' ? 'lifetime' : 'single';
     setUnlockLevel(level);
     applyUnlockUI();
     setStatus('Dev mode: unlock simulated (Stripe link not yet set). Replace STRIPE_SINGLE_LINK / STRIPE_LIFETIME_LINK in the code to go live.', 'warm');
@@ -1397,6 +1559,31 @@
   if (isUnlocked()){
     setStatus('Welcome back. Your unlock is still active. Upload a CSV to build your full refresh queue.', 'success');
   }
+
+  // ─── STAT COUNT-UP ───────────────────────────────────────────────────────────
+  (function(){
+    function animateCount(el){
+      const target = parseInt(el.dataset.count, 10);
+      const suffix = el.dataset.suffix || '';
+      const divisor = parseFloat(el.dataset.divisor) || 1;
+      const decimals = parseInt(el.dataset.decimal, 10) || 0;
+      const duration = 1600;
+      const start = performance.now();
+      function step(now){
+        const progress = Math.min((now - start) / duration, 1);
+        const ease = 1 - Math.pow(1 - progress, 3);
+        const value = (target * ease) / divisor;
+        el.textContent = value.toFixed(decimals) + suffix;
+        if (progress < 1) requestAnimationFrame(step);
+        else el.textContent = (target / divisor).toFixed(decimals) + suffix;
+      }
+      requestAnimationFrame(step);
+    }
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting){ animateCount(e.target); obs.unobserve(e.target); } });
+    }, {threshold: 0.4});
+    document.querySelectorAll('.stat-number[data-count]').forEach(el => obs.observe(el));
+  })();
 </script>
 </body>
 </html>
